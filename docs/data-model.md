@@ -1,6 +1,6 @@
 # Kasami pilot data model
 
-The [pilot migration](../supabase/migrations/20261221000000_pilot.sql) defines the local Supabase schema. The operator workspace uses Supabase. The renter homepage still uses fictional data in [app/listings.ts](../app/listings.ts). No database or external account is required yet.
+The [pilot migration](../supabase/migrations/20261221000000_pilot.sql) defines the local Supabase schema. The operator workspace uses Supabase. The renter homepage calls [search_homes](../supabase/migrations/20261221020000_renter_search.sql) anonymously. Local listings come from [seed.sql](../supabase/seed.sql).
 
 ## Relationships
 
@@ -39,7 +39,7 @@ Only operators can edit or publish inventory. On publication, require a host wit
 
 Public search returns published listings in the selected market with monthly rent at or below the optional budget. With no dates, skip stay checks. With dates, require the entire stay to fit in one window and meet the minimum nights. Move-out may equal the window end. Index published listings by market and monthly rent, and windows by listing and date range.
 
-Map each fixture's current ID to the listing slug and its availableFrom and availableUntil to one window. Keep UUIDs internal. Build the public listing response from explicit display fields, ordered photos and availability. Never include host contact details.
+Search returns display fields and the first photo by position, ordered by monthly rent and then slug. Keep internal UUID columns and host contact details out of search results.
 
 ## Database access
 

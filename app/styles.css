@@ -40,3 +40,4 @@ dd { margin: 0; }
   main { padding-inline: .75rem; }
   form { grid-template-columns: 1fr; }
 }
+.results .cover { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: .55rem; margin-bottom: .85rem; }
