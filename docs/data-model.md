@@ -1,6 +1,6 @@
 # Kasami pilot data model
 
-The [pilot migration](../supabase/migrations/20261221000000_pilot.sql) defines the local Supabase schema. The app still uses fictional data in [app/listings.ts](../app/listings.ts). No database or external account is required yet.
+The [pilot migration](../supabase/migrations/20261221000000_pilot.sql) defines the local Supabase schema. The operator workspace uses Supabase. The renter homepage still uses fictional data in [app/listings.ts](../app/listings.ts). No database or external account is required yet.
 
 ## Relationships
 
@@ -17,7 +17,7 @@ Unless specified otherwise, each table has a UUID primary key named `id` and a `
 | hosts | Display name and private contact email. A host can receive inquiries without an account. |
 | listings | Host ID, market ID, unique text slug, name, neighborhood, bedrooms (integer ≥ 0, zero means studio), monthly rent (integer > 0), refundable deposit (integer ≥ 0), minimum nights (integer > 0), status (draft by default or published), optional last publisher ID referencing auth.users and optional last publication timestamp. |
 | listing_photos | Listing ID, unique storage object path, alt text and integer position ≥ 0. Positions are unique within a listing. Lowest position is the cover. |
-| availability_windows | Listing ID, start date and exclusive end date. Require start before end. Prevent overlapping windows per listing and have the future publishing form merge adjacent windows before saving. Unpublish before removing a window. |
+| availability_windows | Listing ID, start date and exclusive end date. Require start before end. Prevent overlapping windows per listing and merge adjacent or overlapping windows in the draft-saving function. Unpublish before removing a window. |
 | inquiries | Listing ID, intended host ID, renter name, private renter email, optional message, optional move-in and move-out dates, verification expiry and optional verified timestamp. Require both dates or neither and move-out after move-in. |
 | delivery_attempts | Inquiry ID, positive attempt number, private recipient email, state, optional unique provider message ID, optional failure code and optional delivered timestamp. Make the inquiry and attempt number pair unique. |
 

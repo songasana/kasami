@@ -20,7 +20,7 @@ npm run typecheck
 npm run build
 ```
 
-The starter runs with sample data and requires no environment variables or external accounts.
+The renter homepage runs with sample data and requires no environment variables or external accounts.
 
 ## Local Supabase
 
@@ -33,6 +33,12 @@ psql -X -v ON_ERROR_STOP=1 postgresql://postgres:postgres@127.0.0.1:54322/postgr
 
 A fresh stack applies migrations and seeds two fictional hosts and four published listings. The checks expect this seed state and roll back their changes. To rebuild an existing local database, `npx supabase db reset --local` **deletes local database changes** and reapplies migrations and seeds. Stop services with `npx supabase stop`.
 
-Local Superbase studio: http://127.0.0.1:54323/project/default
+## Operator workspace
 
-For operator development, create a fictional user in local Studio under Authentication, then use the local SQL editor to add that user's UUID to `public.operators`. The seed creates no login credentials. Use the Storage API for photo uploads. Keep service credentials out of client code.
+For an existing local stack, run `npx supabase migration up`. Copy the two variable names from `.env.example` into `.env.local` and use the local API URL and publishable key from `npx supabase status`. Restart `npm run dev` after changing these values.
+
+Open [local Supabase Studio](http://127.0.0.1:54323/project/default).
+
+For operator development, create a fictional user in local Studio under Authentication, then use the local SQL editor to add that user's UUID to `public.operators`. The seed creates no login credentials. Keep service credentials out of client code.
+
+Sign in at [the operator workspace](http://localhost:3000/operator). Save a draft with an existing or new host, add photos and publish. To change published details, unpublish first. The first remaining photo is the cover. Publishing updates the Supabase public views. The renter homepage still uses local fixtures.

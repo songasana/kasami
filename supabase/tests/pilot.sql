@@ -68,3 +68,49 @@ begin
 end;
 $$;
 rollback;
+
+-- Draft saves run under the operator's own permissions.
+begin;
+insert into auth.users (id) values ('20000000-0000-4000-8000-000000000001');
+set local request.jwt.claim.sub = '20000000-0000-4000-8000-000000000001';
+set local role authenticated;
+do $$
+begin
+  begin
+    perform public.save_listing_draft(null, '{}', '[]');
+    assert false, 'Non-operator saved a draft';
+  exception when raise_exception then
+    assert sqlerrm = 'Operator access required';
+  end;
+end;
+$$;
+reset role;
+insert into public.operators (id) values ('20000000-0000-4000-8000-000000000001');
+set local role authenticated;
+do $$
+declare
+  draft uuid;
+  details jsonb := '{"name":"Test","slug":"test-draft","market_id":"kigali",
+    "host_name":"Test host","email":"test@example.invalid","neighborhood":"Test",
+    "bedrooms":0,"monthly_rent":100,"deposit":50,"minimum_nights":30}';
+  periods jsonb := '[{"start_date":"2027-01-01","end_date":"2027-02-01"},
+                     {"start_date":"2027-02-01","end_date":"2027-03-01"}]';
+begin
+  draft := public.save_listing_draft(null, details, periods);
+  assert (select count(*) from public.availability_windows where listing_id = draft) = 1;
+  assert not exists (select from public.published_listings where slug = 'test-draft');
+  select details || jsonb_build_object('host_id',host_id,'monthly_rent',200)
+    into details from public.listings where id = draft;
+  perform public.save_listing_draft(draft, details, periods);
+  assert (select monthly_rent from public.listings where id = draft) = 200;
+  assert (select count(*) from public.hosts where email = 'test@example.invalid') = 1;
+  update public.listings set status = 'published' where id = draft;
+  begin
+    perform public.save_listing_draft(draft, details, periods);
+    assert false, 'Published listing edited';
+  exception when raise_exception then
+    assert sqlerrm = 'Draft unavailable. Reload your listings.';
+  end;
+end;
+$$;
+rollback;

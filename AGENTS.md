@@ -25,7 +25,7 @@ When testing this flow, confirm that the correct host receives the verified inqu
 ## Architecture and local development
 
 - Keep the UI and server logic together in one Next.js and TypeScript repository.
-- Local Supabase configuration, migrations and fictional seeds live in `supabase/`. Use Supabase Auth for operators and the private `listing-photos` bucket for photos. The UI still reads local fixtures.
+- Local Supabase configuration, migrations and fictional seeds live in `supabase/`. Use Supabase Auth for operators and the private `listing-photos` bucket for photos. The operator workspace at `/operator` uses Supabase with the signed-in operator’s permissions. The renter homepage still reads local fixtures. Unpublish before editing a published listing.
 - Consult the [pilot data model](docs/data-model.md) before changing inventory, search or inquiry handling. Keep it aligned with implementation decisions.
 - Use fictional listings in local development.
 
