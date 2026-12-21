@@ -1,6 +1,6 @@
 # Kasami pilot data model
 
-This is the proposed PostgreSQL schema for Supabase. The app still uses fictional data in [app/listings.ts](../app/listings.ts). No database or external account is required yet.
+The [pilot migration](../supabase/migrations/20261221000000_pilot.sql) defines the local Supabase schema. The app still uses fictional data in [app/listings.ts](../app/listings.ts). No database or external account is required yet.
 
 ## Relationships
 
@@ -17,7 +17,7 @@ Unless specified otherwise, each table has a UUID primary key named `id` and a `
 | hosts | Display name and private contact email. A host can receive inquiries without an account. |
 | listings | Host ID, market ID, unique text slug, name, neighborhood, bedrooms (integer ≥ 0, zero means studio), monthly rent (integer > 0), refundable deposit (integer ≥ 0), minimum nights (integer > 0), status (draft by default or published), optional last publisher ID referencing auth.users and optional last publication timestamp. |
 | listing_photos | Listing ID, unique storage object path, alt text and integer position ≥ 0. Positions are unique within a listing. Lowest position is the cover. |
-| availability_windows | Listing ID, start date and exclusive end date. Require start before end. Prevent overlapping windows per listing and merge adjacent windows when saving. |
+| availability_windows | Listing ID, start date and exclusive end date. Require start before end. Prevent overlapping windows per listing and have the future publishing form merge adjacent windows before saving. Unpublish before removing a window. |
 | inquiries | Listing ID, intended host ID, renter name, private renter email, optional message, optional move-in and move-out dates, verification expiry and optional verified timestamp. Require both dates or neither and move-out after move-in. |
 | delivery_attempts | Inquiry ID, positive attempt number, private recipient email, state, optional unique provider message ID, optional failure code and optional delivered timestamp. Make the inquiry and attempt number pair unique. |
 
@@ -41,13 +41,19 @@ Public search returns published listings in the selected market with monthly ren
 
 Map each fixture's current ID to the listing slug and its availableFrom and availableUntil to one window. Keep UUIDs internal. Build the public listing response from explicit display fields, ordered photos and availability. Never include host contact details.
 
+## Database access
+
+Renters can read markets and three read-only views, `published_listings`, `published_windows` and `published_photos`, joined by slug. The views run with owner privileges and explicitly filter published rows. Keep their column lists narrow. Storage checks the same photo paths on reads from the private bucket.
+
+Operator membership permits inventory and host management. Inquiry and delivery writes require trusted server access. The database enforces field constraints and unique attempt numbers. The following workflow, including email verification, recipient checks and retries, remains to be implemented in server code.
+
 ## Verification and delivery
 
 The pilot proposal uses email for both verification and delivery. Renters need no persistent profile.
 
 1. The server checks publication and any supplied dates, resolves the host from the listing and creates an unverified inquiry. Bind the verification challenge to that inquiry and email. Changing the contact or request requires fresh verification.
 2. Accept a valid, unexpired challenge once. In one transaction, set the verified timestamp and create the first queued attempt. Repeated callbacks must leave only one first attempt.
-3. Before sending, recheck publication, dates, host ownership and recipient email. Stop for operator review on a mismatch. Never silently redirect a pending inquiry to a new host.
+3. Before sending, recheck publication and dates. Confirm that the listing still has the same host and that the recipient email matches the host's current address. Stop for operator review on a mismatch. Never silently redirect a pending inquiry to a new host.
 4. Use the attempt ID as the provider idempotency key. Move from queued to accepted on provider acknowledgement. Mark delivered only on confirmed delivery and record its time. Record a definitive rejection or bounce as failed. Resolve uncertain outcomes before retrying. A retry creates a new numbered attempt after a confirmed failure.
 
 Restrict public reads to published inventory and its photos and windows. Protect photo objects as well as metadata when unpublishing. Keep hosts, inquiries and attempts private. Only trusted server logic can set verification and delivery fields. Use fictional contacts and a local delivery sink in development.

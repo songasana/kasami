@@ -2,6 +2,10 @@
 
 Kasami is a mobile-first web app for furnished monthly rentals in Rwanda and the Dominican Republic. Design and test the core flow on small screens first.
 
+## Terminology
+
+Use **host** in the UI, code and documentation for the person offering a rental. A host can be the property owner or an authorized property manager. An **operator** is a Kasami team member who publishes listings on behalf of hosts.
+
 ## First milestone
 
 Prioritize the complete flow in this order.
@@ -21,7 +25,7 @@ When testing this flow, confirm that the correct host receives the verified inqu
 ## Architecture and local development
 
 - Keep the UI and server logic together in one Next.js and TypeScript repository.
-- Supabase is planned for the database, authentication, and listing photo storage.
+- Local Supabase configuration, migrations and fictional seeds live in `supabase/`. Use Supabase Auth for operators and the private `listing-photos` bucket for photos. The UI still reads local fixtures.
 - Consult the [pilot data model](docs/data-model.md) before changing inventory, search or inquiry handling. Keep it aligned with implementation decisions.
 - Use fictional listings in local development.
 
