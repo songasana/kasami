@@ -46,3 +46,11 @@ next-env.d.ts
 .eslintcache
 .turbo
 .swc
+
+# Starter rules for nested directories and environment files
+node_modules/
+.next/
+out/
+coverage/
+.env*
+!.env.example

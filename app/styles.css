@@ -1,0 +1,42 @@
+:root {
+  color-scheme: light;
+  color: #182c25;
+  background: #faf8f2;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 72rem; margin: auto; padding: 0 1.25rem 4rem; }
+header { padding: 1.1rem 0; }
+.wordmark { color: inherit; font: 700 2rem Georgia, serif; text-decoration: none; }
+.hero { border-radius: 1.4rem; background: #173c31; color: #fff9e9; padding: clamp(1.2rem, 5vw, 3.3rem); }
+h1, h2, h3 { font-family: Georgia, serif; }
+h1 { font-size: clamp(2.2rem, 7vw, 5rem); line-height: 1.02; margin: 0 0 1.7rem; font-weight: 500; }
+form { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1.15fr auto; gap: .65rem; align-items: end; }
+label { display: grid; gap: .35rem; font-size: .85rem; min-width: 0; }
+input, select, button { min-width: 0; width: 100%; min-height: 2.9rem; border: 1px solid transparent; border-radius: .55rem; padding: .55rem .7rem; font: inherit; }
+input, select { background: #fff; color: #182c25; }
+button { background: #e9ae74; color: #20271d; cursor: pointer; font-weight: 700; }
+button:hover { background: #f3c08c; }
+:focus-visible { outline: 3px solid #2e9173; outline-offset: 3px; }
+.results { margin-top: 1.8rem; }
+.results-heading { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; align-items: baseline; margin-bottom: .75rem; }
+h2, h3 { margin: 0; }
+.results-heading span, .neighborhood { color: #486457; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: .9rem; }
+article { background: #fffdf8; border: 1px solid #ddd9cb; border-radius: .8rem; padding: 1.2rem; }
+article p { margin: .3rem 0; }
+.price { font-weight: 750; padding: .4rem 0; }
+.price small { font-weight: 400; }
+details { border-top: 1px solid #ddd9cb; padding-top: .6rem; }
+summary { cursor: pointer; }
+dl div { display: flex; justify-content: space-between; gap: .6rem; margin-block: .4rem; }
+dd { margin: 0; }
+@media (max-width: 52rem) {
+  form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  form label:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 28rem) {
+  main { padding-inline: .75rem; }
+  form { grid-template-columns: 1fr; }
+}
