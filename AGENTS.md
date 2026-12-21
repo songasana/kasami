@@ -22,6 +22,7 @@ When testing this flow, confirm that the correct host receives the verified inqu
 
 - Keep the UI and server logic together in one Next.js and TypeScript repository.
 - Supabase is planned for the database, authentication, and listing photo storage.
+- Consult the [pilot data model](docs/data-model.md) before changing inventory, search or inquiry handling. Keep it aligned with implementation decisions.
 - Use fictional listings in local development.
 
 ## Maintaining this file

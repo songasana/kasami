@@ -2,6 +2,8 @@
 
 Kasami is a mobile-first web app for furnished monthly rentals. This local starter uses fictional listings in Kigali, Santo Domingo, and Santiago.
 
+The [pilot data model](docs/data-model.md) describes the proposed Supabase tables, search rules and inquiry delivery flow.
+
 ## Run locally
 
 Use Node.js 20.9 or later and npm. From the project directory:
