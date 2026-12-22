@@ -1,5 +1,6 @@
 "use client";
 
+import { Inquiry } from "./inquiry";
 import { createClient } from "@supabase/supabase-js";
 import { useEffect, useState, type FormEvent } from "react";
 import { formatRent, markets, type Market } from "./listings";
@@ -156,6 +157,7 @@ export default function Home() {
                   <div><dt>Estimated total</dt><dd>{formatRent(listing.monthly_rent + listing.deposit, search.market)}</dd></div>
                 </dl>
               </details>
+              <Inquiry slug={listing.slug} moveIn={search.moveIn} moveOut={search.moveOut} />
             </article>
           ))}
         </div>

@@ -144,3 +144,45 @@ begin
 end;
 $$;
 rollback;
+
+-- Private inquiry creation, expiry, routing checks and single-use verification.
+begin;
+do $$
+begin
+  assert not has_function_privilege('anon','public.verify_inquiry(text)','execute');
+  assert not has_function_privilege('authenticated',
+    'public.request_inquiry(text,text,text,text,date,date,text)','execute');
+end;
+$$;
+set local role service_role;
+do $$
+declare
+  result jsonb;
+  token text;
+begin
+  result := public.request_inquiry('kimihurura','Test','test@example.invalid',null,
+    '2027-01-01','2027-01-10','short-stay');
+  assert result->>'status' = 'unavailable';
+  foreach token in array array['expired','valid','changed'] loop
+    result := public.request_inquiry('kimihurura','Test','test@example.invalid',null,
+      '2027-01-01','2027-01-31',token);
+    assert result->>'status' = 'created';
+  end loop;
+  update public.inquiries set created_at = now() - interval '1 hour',
+    expires_at = now() - interval '1 minute' where verification_hash = 'expired';
+  assert public.verify_inquiry('expired') is null;
+  assert public.verify_inquiry('unknown') is null;
+  result := public.verify_inquiry('valid');
+  assert result->>'status' = 'queued';
+  assert result->>'recipient' = 'garden@example.invalid';
+  assert public.verify_inquiry('valid')->>'status' = 'used';
+  update public.hosts set email = 'other@example.invalid' where email = 'garden@example.invalid';
+  assert public.verify_inquiry('changed')->>'status' = 'changed';
+  update public.listings set status = 'draft' where slug = 'kimihurura';
+  update public.hosts set email = 'garden@example.invalid' where email = 'other@example.invalid';
+  assert public.verify_inquiry('changed')->>'status' = 'changed';
+  assert (select count(*) from public.delivery_attempts a join public.inquiries i
+          on i.id = a.inquiry_id where i.verification_hash in ('valid','expired','changed')) = 1;
+end;
+$$;
+rollback;

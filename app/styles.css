@@ -41,3 +41,9 @@ dd { margin: 0; }
   form { grid-template-columns: 1fr; }
 }
 .results .cover { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: .55rem; margin-bottom: .85rem; }
+.inquiry { margin-top: .8rem; }
+.inquiry summary { font-weight: 700; color: #195541; padding: .5rem 0; }
+.inquiry form { grid-template-columns: minmax(0, 1fr); }
+.inquiry input, .inquiry textarea { border: 1px solid #b7c5bb; border-radius: .55rem; padding: .65rem; font: inherit; resize: vertical; }
+.inquiry [role=alert] { color: #872f18; }
+.verify { max-width: 30rem; margin: 8vh auto; display: grid; gap: 1rem; }

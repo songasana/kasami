@@ -14,7 +14,7 @@ npx supabase start
 npx supabase migration up
 ```
 
-Copy the variable names from `.env.example` into `.env.local`. Use the local API URL and publishable key from `npx supabase status`. Run `npm run dev` and open http://localhost:3000. Search by city, an optional move-in and move-out date, and a monthly budget in the city's currency. Open the move-in estimate on a listing to see the first month and deposit.
+Copy the variable names from `.env.example` into `.env.local`. Use the local API URL, publishable key and server-only secret key from `npx supabase status`. Set `KASAMI_ORIGIN` to the local Next.js origin without a trailing slash. Run `npm run dev` and open http://localhost:3000. Search by city, an optional move-in and move-out date, and a monthly budget in the city's currency. Open the move-in estimate on a listing to see the first month and deposit.
 
 ```sh
 npm run typecheck
@@ -40,3 +40,12 @@ Open [local Supabase Studio](http://127.0.0.1:54323/project/default).
 For operator development, create a fictional user in local Studio under Authentication, then use the local SQL editor to add that user's UUID to `public.operators`. The seed creates no login credentials. Keep service credentials out of client code.
 
 Sign in at [the operator workspace](http://localhost:3000/operator). Save a draft with an existing or new host, add photos and publish. To change published details, unpublish first. The first remaining photo is the cover. Run a new search or reload the homepage to see publication changes.
+
+## Test verified inquiries locally
+
+1. On the homepage, select **Contact host** on a fictional listing. Enter a fictional name and an address such as `renter@example.invalid`.
+2. Open [Mailpit](http://127.0.0.1:54324), find the renter email and open its 15-minute link. Select **Verify and contact host**.
+3. Check the second message in Mailpit. For the seeded Garden apartment the recipient is `garden@example.invalid`. Verify the renter email, dates and message. Reopening and confirming the same link must not send another message.
+4. Inspect `inquiries` and `delivery_attempts` in local Studio. A delivered record confirms capture in Mailpit only.
+
+This build uses local Supabase and Mailpit exclusively for inquiries. No external emails are sent. Before public deployment, configure a transactional email provider with delivery callbacks, abuse controls and recovery for interrupted sends.

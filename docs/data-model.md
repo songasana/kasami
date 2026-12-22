@@ -45,16 +45,16 @@ Search returns display fields and the first photo by position, ordered by monthl
 
 Renters can read markets and three read-only views, `published_listings`, `published_windows` and `published_photos`, joined by slug. The views run with owner privileges and explicitly filter published rows. Keep their column lists narrow. Storage checks the same photo paths on reads from the private bucket.
 
-Operator membership permits inventory and host management. Inquiry and delivery writes require trusted server access. The database enforces field constraints and unique attempt numbers. The following workflow, including email verification, recipient checks and retries, remains to be implemented in server code.
+Operator membership permits inventory and host management. Inquiry and delivery writes require trusted server access. The database enforces field constraints and unique attempt numbers. The [inquiry migration](../supabase/migrations/20261222000000_verified_inquiries.sql) adds a private recipient snapshot and a unique verification token digest.
 
 ## Verification and delivery
 
-The pilot proposal uses email for both verification and delivery. Renters need no persistent profile.
+The local pilot uses Mailpit for both verification and delivery. Renters need no persistent profile.
 
 1. The server checks publication and any supplied dates, resolves the host from the listing and creates an unverified inquiry. Bind the verification challenge to that inquiry and email. Changing the contact or request requires fresh verification.
 2. Accept a valid, unexpired challenge once. In one transaction, set the verified timestamp and create the first queued attempt. Repeated callbacks must leave only one first attempt.
-3. Before sending, recheck publication and dates. Confirm that the listing still has the same host and that the recipient email matches the host's current address. Stop for operator review on a mismatch. Never silently redirect a pending inquiry to a new host.
-4. Use the attempt ID as the provider idempotency key. Move from queued to accepted on provider acknowledgement. Mark delivered only on confirmed delivery and record its time. Record a definitive rejection or bounce as failed. Resolve uncertain outcomes before retrying. A retry creates a new numbered attempt after a confirmed failure.
+3. Before sending, recheck publication and dates. Confirm that the listing still has the same host and that the recipient email matches the host's current address. Stop on a mismatch and ask the renter to review the listing. Never silently redirect a pending inquiry to a new host.
+4. The server includes the attempt ID in a Mailpit header and checks the captured message ID and recipient before marking delivery. For a future external provider, use the attempt ID as the provider idempotency key. Move from queued to accepted on provider acknowledgement. Mark delivered only on confirmed delivery and record its time. Record a definitive rejection or bounce as failed. Resolve uncertain outcomes before retrying. Automated retries are deferred. Future retries should create a new numbered attempt after a confirmed failure.
 
 Restrict public reads to published inventory and its photos and windows. Protect photo objects as well as metadata when unpublishing. Keep hosts, inquiries and attempts private. Only trusted server logic can set verification and delivery fields. Use fictional contacts and a local delivery sink in development.
 
