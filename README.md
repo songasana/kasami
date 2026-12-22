@@ -14,7 +14,7 @@ npx supabase start
 npx supabase migration up
 ```
 
-Copy the variable names from `.env.example` into `.env.local`. Use the local API URL, publishable key and server-only secret key from `npx supabase status`. Set `KASAMI_ORIGIN` to the local Next.js origin without a trailing slash. Run `npm run dev` and open http://localhost:3000. Search by city, an optional move-in and move-out date, and a monthly budget in the city's currency. Open the move-in estimate on a listing to see the first month and deposit.
+Copy the variable names from `.env.example` into `.env.local`. Use the local API URL, publishable key and server-only secret key from `npx supabase status`. Set `KASAMI_ORIGIN` to the local Next.js origin without a trailing slash. Run `npm run dev` and open http://localhost:3000. Search by city, an optional move-in and move-out date, and a monthly budget in the city's currency. Select a listing name or cover to open its detail page. Browse photos by swiping, using the arrow buttons or pressing the arrow keys when a gallery button has focus. Review availability and move-in costs, contact the host or return to your filtered results.
 
 ```sh
 npm run typecheck
