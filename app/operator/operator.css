@@ -22,3 +22,9 @@
 @media (min-width: 36rem) {
   .operator .fields { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
+.operator .home-extras { display: grid; gap: .85rem; }
+.operator .home-extras h2, .operator .home-extras p { margin: 0; }
+.operator .home-extras textarea {
+  width: 100%; font: inherit; color: inherit; resize: vertical;
+  border: 1px solid #b7c5bb; border-radius: .55rem; padding: .7rem;
+}

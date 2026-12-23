@@ -14,6 +14,8 @@ export type Host = { id: string; display_name: string; email: string };
 export type Listing = {
   id: string; slug: string; name: string; market_id: Market; host_id: string;
   neighborhood: string; bedrooms: number; monthly_rent: number; deposit: number;
+  description: string | null; amenities: string[]; utilities: string | null;
+  wifi: string | null; house_rules: string | null;
   minimum_nights: number; status: "published" | "draft";
   availability_windows: { start_date: string; end_date: string }[];
   listing_photos: { id: string; object_path: string; alt_text: string; position: number }[];

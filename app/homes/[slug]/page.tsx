@@ -36,8 +36,18 @@ export default async function HomePage({ params, searchParams }: {
     <p>{home.bedrooms === 0 ? "Studio" : home.bedrooms + (home.bedrooms === 1 ? " bedroom" : " bedrooms")}
       {" · Furnished · "}{home.minimum_nights} nights minimum</p>
     <div className="home-grid">
-      <section>
-        <Gallery photos={photos.data} />
+      <div className="home-media"><Gallery photos={photos.data} /></div>
+      <section className="home-description">
+        <div className="home-info">
+          {home.description && <section><h2>About this home</h2><p>{home.description}</p></section>}
+          {home.amenities.length > 0 && <section>
+            <h2>Amenities</h2>
+            <ul>{home.amenities.map((amenity: string) => <li key={amenity}>{amenity}</li>)}</ul>
+          </section>}
+          {home.utilities && <section><h2>Utilities</h2><p>{home.utilities}</p></section>}
+          {home.wifi && <section><h2>Wi-Fi</h2><p>{home.wifi}</p></section>}
+          {home.house_rules && <section><h2>House rules</h2><p>{home.house_rules}</p></section>}
+        </div>
         <h2>Available stays</h2>
         <p>Move in and out within one of these periods.</p>
         {windows.data.map(w => <p key={w.start_date}>{day(w.start_date)} – {day(w.end_date)}</p>)}

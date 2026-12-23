@@ -25,8 +25,11 @@ export function Draft({ db, run, item, hosts }: Actions & { item?: Listing; host
         throw new Error("Complete the property and host names and neighborhood.");
       if (dates.some(d => d.end_date <= d.start_date))
         throw new Error("Each move-out date must be after its move-in date.");
+      const amenities = [...new Set((details.amenities ?? "").split(",")
+        .map(value => value.trim()).filter(Boolean))];
+      if (amenities.length > 30) throw new Error("Enter up to 30 amenities.");
       const { data: id, error } = await db.rpc("save_listing_draft", {
-        draft_id: item?.id ?? null, details, periods: dates,
+        draft_id: item?.id ?? null, details: { ...details, amenities }, periods: dates,
       });
       if (error) throw new Error(error.code === "23505" ? "Choose a different listing slug." : error.message);
       if (publish) {
@@ -51,6 +54,20 @@ export function Draft({ db, run, item, hosts }: Actions & { item?: Listing; host
       <label>Monthly rent ({currency})<input key={currency} type="number" name="monthly_rent" min="1" defaultValue={item?.market_id === market ? item.monthly_rent : undefined} required /></label>
       <label>Refundable deposit ({currency})<input key={currency} type="number" name="deposit" min="0" defaultValue={item?.market_id === market ? item.deposit : undefined} required /></label>
     </div></article>
+    <article className="home-extras">
+      <h2>About the home</h2>
+      <p>These details are public. Leave out contact details, access codes and passwords.</p>
+      <label>Description<textarea name="description" rows={4} maxLength={2000}
+        defaultValue={item?.description ?? ""} /></label>
+      <label>Amenities (comma-separated)<input name="amenities" placeholder="Kitchen, parking, washing machine"
+        defaultValue={item?.amenities.join(", ")} /></label>
+      <label>Utilities<textarea name="utilities" rows={2} maxLength={500}
+        placeholder="Which bills are included in rent?" defaultValue={item?.utilities ?? ""} /></label>
+      <label>Wi-Fi<input name="wifi" maxLength={300} placeholder="Availability, speed and cost"
+        defaultValue={item?.wifi ?? ""} /></label>
+      <label>House rules<textarea name="house_rules" rows={3} maxLength={1000}
+        defaultValue={item?.house_rules ?? ""} /></label>
+    </article>
     <article><h2>Host</h2>
       <label>Contact<select name="host_id" value={host} onChange={e => setHost(e.target.value)}>
         <option value="">Add a host</option>

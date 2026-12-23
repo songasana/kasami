@@ -143,3 +143,13 @@ dd { margin: 0; }
   .hero { background: #143c31; }
   .home-grid dl div { flex-wrap: wrap; }
 }
+.home-grid .gallery, .home-media > .photo-empty { margin-bottom: 0; }
+.home-description { grid-row: 3; }
+.home-info section { border-bottom: 1px solid #ddd9cb; padding-bottom: 1.2rem; margin-bottom: 1.2rem; }
+.home-info p { white-space: pre-line; }
+.home-info ul { display: flex; flex-wrap: wrap; gap: .55rem; list-style: none; padding: 0; margin: .7rem 0 0; }
+.home-info li { background: #e4eee4; padding: .4rem .8rem; border-radius: 1.5rem; font-size: .9rem; }
+@media (min-width: 48rem) {
+  .home-description { grid-row: 2; grid-column: 1; }
+  .home-grid article { grid-column: 2; grid-row: 1 / 3; }
+}

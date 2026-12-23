@@ -1,9 +1,12 @@
 -- Run with psql against a freshly seeded local stack.
 begin;
+-- Operators may have unpublished a fixture. Restore its test state only until rollback.
+update public.listings set status = 'published'
+where slug in ('kimihurura','remera','gazcue','los-jardines') and status = 'draft';
 insert into auth.users (id) values ('20000000-0000-4000-8000-000000000001');
 insert into public.operators (id) values ('20000000-0000-4000-8000-000000000001');
 insert into public.listing_photos (listing_id,object_path,alt_text,position)
-select id,'garden.webp','Garden',0 from public.listings where slug = 'kimihurura';
+select id,'garden.webp','Garden',99999 from public.listings where slug = 'kimihurura';
 insert into storage.objects (bucket_id,name) values ('listing-photos','garden.webp');
 
 set local role anon;
@@ -92,7 +95,8 @@ declare
   draft uuid;
   details jsonb := '{"name":"Test","slug":"test-draft","market_id":"kigali",
     "host_name":"Test host","email":"test@example.invalid","neighborhood":"Test",
-    "bedrooms":0,"monthly_rent":100,"deposit":50,"minimum_nights":30}';
+    "description":"Sunny flat","amenities":["Desk","Kitchen"],"utilities":"Water included",
+    "wifi":"Fibre","house_rules":"No parties","bedrooms":0,"monthly_rent":100,"deposit":50,"minimum_nights":30}';
   periods jsonb := '[{"start_date":"2027-01-01","end_date":"2027-02-01"},
                      {"start_date":"2027-02-01","end_date":"2027-03-01"}]';
 begin
@@ -105,6 +109,9 @@ begin
   assert (select monthly_rent from public.listings where id = draft) = 200;
   assert (select count(*) from public.hosts where email = 'test@example.invalid') = 1;
   update public.listings set status = 'published' where id = draft;
+  assert exists (select from public.published_listings where slug = 'test-draft'
+    and description = 'Sunny flat' and amenities = array['Desk','Kitchen']
+    and utilities = 'Water included' and wifi = 'Fibre' and house_rules = 'No parties');
   begin
     perform public.save_listing_draft(draft, details, periods);
     assert false, 'Published listing edited';
@@ -147,6 +154,7 @@ rollback;
 
 -- Private inquiry creation, expiry, routing checks and single-use verification.
 begin;
+update public.listings set status = 'published' where slug = 'kimihurura';
 do $$
 begin
   assert not has_function_privilege('anon','public.verify_inquiry(text)','execute');
