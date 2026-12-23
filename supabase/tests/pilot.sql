@@ -193,4 +193,28 @@ begin
           on i.id = a.inquiry_id where i.verification_hash in ('valid','expired','changed')) = 1;
 end;
 $$;
+reset role;
+insert into auth.users (id) values ('20000000-0000-4000-8000-000000000001');
+insert into public.operators (id) values ('20000000-0000-4000-8000-000000000001');
+insert into public.delivery_attempts (inquiry_id, attempt_number, recipient_email, state)
+select id, 2, intended_email, 'failed' from public.inquiries where verification_hash = 'valid';
+select set_config('test.inquiry', id::text, true) from public.inquiries where verification_hash = 'valid';
+set local role authenticated;
+set local request.jwt.claim.sub = '20000000-0000-4000-8000-000000000002';
+do $$
+begin
+  assert not has_table_privilege('anon','public.operator_inquiries','select');
+  assert not exists (select from public.operator_inquiries);
+  assert not has_table_privilege('public.operator_inquiries','update');
+end;
+$$;
+set local request.jwt.claim.sub = '20000000-0000-4000-8000-000000000001';
+do $$
+begin
+  assert (select status from public.operator_inquiries where id = current_setting('test.inquiry')::uuid) = 'failed';
+  assert not has_table_privilege('public.inquiries','select');
+  assert not exists (select from information_schema.columns where table_name = 'operator_inquiries'
+    and column_name in ('renter_email','message','verification_hash','intended_email','recipient_email'));
+end;
+$$;
 rollback;

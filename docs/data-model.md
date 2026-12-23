@@ -47,6 +47,8 @@ Renters can read markets and three read-only views, `published_listings`, `publi
 
 Operator membership permits inventory and host management. Inquiry and delivery writes require trusted server access. The database enforces field constraints and unique attempt numbers. The [inquiry migration](../supabase/migrations/20261222000000_verified_inquiries.sql) adds a private recipient snapshot and a unique verification token digest.
 
+The read-only `operator_inquiries` view checks operator membership and shows listing, host display name, stay dates, timestamps and the latest attempt status. It excludes messages, email addresses and verification tokens.
+
 ## Verification and delivery
 
 The local pilot uses Mailpit for both verification and delivery. Renters need no persistent profile.

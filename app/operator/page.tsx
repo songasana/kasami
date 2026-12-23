@@ -3,6 +3,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useState, type FormEvent } from "react";
 import { formatRent, markets, type Market } from "../listings";
+import { Inquiries } from "./inquiries";
 import { Draft, Photos } from "./editor";
 import "./operator.css";
 
@@ -109,6 +110,9 @@ function Workspace({ db, user }: { db: SupabaseClient; user: string }) {
   }
 
   useEffect(() => { void run(async () => "", ""); }, []);
+  if (inventory && selected === "inquiries") {
+    return <Inquiries db={db} back={() => select("")} />;
+  }
   const item = inventory?.listings.find(l => l.id === selected);
 
   return <>
@@ -117,7 +121,9 @@ function Workspace({ db, user }: { db: SupabaseClient; user: string }) {
     {!inventory ? busy && <p>Loading listings…</p> :
       <fieldset disabled={busy}>
         {!selected ? <>
-          <div className="row"><h1>Listings</h1><button onClick={() => {
+          <div className="row"><h1>Listings</h1>
+            <button className="quiet" onClick={() => select("inquiries")}>Inquiries</button>
+            <button onClick={() => {
             select("new"); setNotice(""); setError("");
           }}>New listing</button></div>
           <div className="cards">{inventory.listings.map(l => <article key={l.id}>

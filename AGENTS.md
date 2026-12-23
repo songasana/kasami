@@ -26,6 +26,7 @@ When testing this flow, confirm that the correct host receives the verified inqu
 
 - Keep the UI and server logic together in one Next.js and TypeScript repository.
 - Local Supabase configuration, migrations and fictional seeds live in `supabase/`. Use Supabase Auth for operators and the private `listing-photos` bucket for photos. The operator workspace at `/operator` uses Supabase with the signed-in operator’s permissions. The renter homepage uses anonymous Supabase access and the `search_homes` function. Detail pages at `/homes/[slug]` read published data anonymously. Preserve city, dates and budget in search and detail URLs. Keep renter queries limited to published data. Unpublish before editing a published listing.
+- Operators can monitor verification and delivery through the read-only `operator_inquiries` view. Keep raw inquiry records private.
 - Consult the [pilot data model](docs/data-model.md) before changing inventory, search or inquiry handling. Keep it aligned with implementation decisions.
 - Use `npm run seed:homes` for fictional listing details and generated covers after local Supabase setup. Keep passwords, access codes and host contact information out of public listing fields.
 - Use fictional listings and contacts in local development. Route inquiry verification and host delivery through local Mailpit. Keep the Supabase secret key server-only. Require explicit verification before contacting a host and check the recipient against the original inquiry.

@@ -43,6 +43,8 @@ For operator development, create a fictional user in local Studio under Authenti
 
 Sign in at [the operator workspace](http://localhost:3000/operator). Save a draft with an existing or new host, add photos and publish. To change published details, unpublish first. The first remaining photo is the cover. Run a new search or reload the homepage to see publication changes.
 
+Select **Inquiries** from the operator listing screen to filter by verification or delivery status. Use **Refresh** to check for updates. The dashboard is read-only.
+
 ## Test verified inquiries locally
 
 1. On the homepage, select **Contact host** on a fictional listing. Enter a fictional name and an address such as `renter@example.invalid`.
